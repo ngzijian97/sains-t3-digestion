@@ -228,50 +228,89 @@ export const SqueezeSimView: React.FC = () => {
             />
 
             {/* 2. 透明揉挤袋子（面包、米饭、蔬菜、水） */}
-            <div
-              className={`relative w-80 h-52 rounded-[2.2rem] border-4 border-sky-400/90 bg-white/80 shadow-md flex flex-col justify-end overflow-hidden transition-transform ${
-                isSquishing ? 'animate-bag-squish' : ''
-              }`}
-            >
-              {/* 袋口扎紧示意 */}
-              <div className="absolute top-0 inset-x-0 h-5 bg-sky-100/90 border-b-2 border-sky-300 flex items-center justify-center">
-                <span className="text-[11px] font-extrabold text-sky-800">
-                  袋内材料：面包 · 米饭 · 煮熟的蔬菜 · 水
-                </span>
+            <div className="relative flex items-center justify-center gap-3">
+              {/* 左侧手掌揉挤示意 */}
+              <div
+                className={`text-3xl select-none transition-transform duration-200 ${
+                  isSquishing ? 'translate-x-3 scale-110' : 'translate-x-0 opacity-75'
+                }`}
+                aria-hidden="true"
+              >
+                🤜
               </div>
 
-              {/* 液体/糊状底色层 */}
               <div
-                style={{ backgroundColor: liquidColor }}
-                className="w-full h-36 transition-colors duration-300 relative"
+                className={`relative w-80 h-52 rounded-[2.2rem] border-4 border-sky-400/90 bg-white/85 shadow-md flex flex-col justify-end overflow-hidden transition-transform ${
+                  isSquishing ? 'animate-bag-squish' : ''
+                }`}
               >
-                {/* 食物颗粒：随揉挤次数变小并聚散 */}
-                {INITIAL_PARTICLES.map((p, idx) => {
-                  const shrink = Math.max(0.28, 1 - pasteRatio * 0.72);
-                  const jitterX =
-                    squeezeCount === 0
-                      ? 0
-                      : Math.sin(squeezeCount * 1.7 + idx) * 14;
-                  const jitterY =
-                    squeezeCount === 0
-                      ? 0
-                      : Math.cos(squeezeCount * 1.3 + idx) * 10;
+                {/* 袋口扎紧示意 */}
+                <div className="absolute top-0 inset-x-0 h-5 bg-sky-100/90 border-b-2 border-sky-300 flex items-center justify-center">
+                  <span className="text-[11px] font-extrabold text-sky-800">
+                    袋内材料：面包 · 米饭 · 煮熟的蔬菜 · 水
+                  </span>
+                </div>
 
-                  return (
-                    <div
-                      key={p.id}
-                      style={{
-                        left: `calc(${p.baseX}% + ${jitterX}px)`,
-                        top: `calc(${p.baseY}% + ${jitterY}px)`,
-                        width: `${p.size * shrink}px`,
-                        height: `${p.size * shrink}px`,
-                        backgroundColor: p.color,
-                        opacity: Math.max(0.35, 1 - pasteRatio * 0.55),
-                      }}
-                      className="absolute rounded-md shadow-sm transition-all duration-300 -translate-x-1/2 -translate-y-1/2"
-                    />
-                  );
-                })}
+                {/* 液体/糊状底色层 */}
+                <div
+                  style={{ backgroundColor: liquidColor }}
+                  className="w-full h-36 transition-colors duration-300 relative"
+                >
+                  {/* 水泡点缀 */}
+                  <span className="absolute left-6 top-4 w-3 h-3 rounded-full bg-white/60" />
+                  <span className="absolute right-8 top-6 w-2 h-2 rounded-full bg-white/60" />
+                  <span className="absolute left-1/2 bottom-4 w-2.5 h-2.5 rounded-full bg-white/50" />
+
+                  {/* 食物颗粒：随揉挤次数变小并聚散 */}
+                  {INITIAL_PARTICLES.map((p, idx) => {
+                    const shrink = Math.max(0.28, 1 - pasteRatio * 0.72);
+                    const jitterX =
+                      squeezeCount === 0
+                        ? 0
+                        : Math.sin(squeezeCount * 1.7 + idx) * 14;
+                    const jitterY =
+                      squeezeCount === 0
+                        ? 0
+                        : Math.cos(squeezeCount * 1.3 + idx) * 10;
+
+                    const shapeClass =
+                      p.type === 'bread'
+                        ? 'rounded-md border-2 border-amber-800/40'
+                        : p.type === 'veg'
+                          ? 'rounded-tl-xl rounded-br-xl border border-green-900/30'
+                          : 'rounded-full border border-amber-300/60';
+
+                    return (
+                      <div
+                        key={p.id}
+                        style={{
+                          left: `calc(${p.baseX}% + ${jitterX}px)`,
+                          top: `calc(${p.baseY}% + ${jitterY}px)`,
+                          width: `${p.size * shrink}px`,
+                          height: `${
+                            (p.type === 'rice' ? p.size * 0.65 : p.size) * shrink
+                          }px`,
+                          backgroundColor: p.color,
+                          opacity: Math.max(0.35, 1 - pasteRatio * 0.55),
+                          transform: `translate(-50%, -50%) rotate(${
+                            squeezeCount * 22 + idx * 35
+                          }deg)`,
+                        }}
+                        className={`absolute shadow-sm transition-all duration-300 ${shapeClass}`}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 右侧手掌揉挤示意 */}
+              <div
+                className={`text-3xl select-none transition-transform duration-200 ${
+                  isSquishing ? '-translate-x-3 scale-110' : 'translate-x-0 opacity-75'
+                }`}
+                aria-hidden="true"
+              >
+                🤛
               </div>
             </div>
 
