@@ -7,6 +7,36 @@ export function stopSpeaking() {
   window.speechSynthesis.cancel();
 }
 
+function pickNaturalChineseVoice(
+  voices: SpeechSynthesisVoice[]
+): SpeechSynthesisVoice | undefined {
+  const zhVoices = voices.filter((v) =>
+    v.lang.toLowerCase().startsWith('zh')
+  );
+  if (zhVoices.length === 0) return undefined;
+
+  const preferredKeywords = [
+    'natural',
+    'xiaoxiao',
+    'yunxi',
+    'google',
+    'ting-ting',
+    'tingting',
+    'meijia',
+  ];
+
+  for (const kw of preferredKeywords) {
+    const match = zhVoices.find((v) => v.name.toLowerCase().includes(kw));
+    if (match) return match;
+  }
+
+  return (
+    zhVoices.find((v) => v.lang.toLowerCase().startsWith('zh-my')) ||
+    zhVoices.find((v) => v.lang.toLowerCase().startsWith('zh-cn')) ||
+    zhVoices[0]
+  );
+}
+
 export function speakChinese(
   text: string,
   onEnd?: () => void,
@@ -21,15 +51,12 @@ export function speakChinese(
 
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'zh-CN';
-  utterance.rate = 0.92;
-  utterance.pitch = 1.02;
+  utterance.rate = 1.16;
+  utterance.pitch = 1.0;
 
-  const voices = window.speechSynthesis.getVoices();
-  const zhVoice =
-    voices.find((v) => v.lang.toLowerCase().startsWith('zh-cn')) ||
-    voices.find((v) => v.lang.toLowerCase().startsWith('zh'));
-  if (zhVoice) {
-    utterance.voice = zhVoice;
+  const voice = pickNaturalChineseVoice(window.speechSynthesis.getVoices());
+  if (voice) {
+    utterance.voice = voice;
   }
 
   utterance.onend = () => onEnd?.();

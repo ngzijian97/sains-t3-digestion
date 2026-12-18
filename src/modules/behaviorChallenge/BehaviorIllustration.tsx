@@ -12,7 +12,7 @@ export const BehaviorIllustration: React.FC<BehaviorIllustrationProps> = ({
       return (
         <svg
           viewBox="0 0 88 64"
-          className="w-20 h-14 shrink-0 rounded-xl bg-sky-50 border border-sky-200"
+          className="w-32 h-[5.25rem] shrink-0 rounded-2xl bg-sky-50 border border-sky-200"
           aria-hidden="true"
         >
           {/* 餐桌 */}
@@ -41,7 +41,7 @@ export const BehaviorIllustration: React.FC<BehaviorIllustrationProps> = ({
       return (
         <svg
           viewBox="0 0 88 64"
-          className="w-20 h-14 shrink-0 rounded-xl bg-amber-50 border border-amber-200"
+          className="w-32 h-[5.25rem] shrink-0 rounded-2xl bg-amber-50 border border-amber-200"
           aria-hidden="true"
         >
           {/* 速度线 */}
@@ -68,7 +68,7 @@ export const BehaviorIllustration: React.FC<BehaviorIllustrationProps> = ({
       return (
         <svg
           viewBox="0 0 88 64"
-          className="w-20 h-14 shrink-0 rounded-xl bg-rose-50 border border-rose-200"
+          className="w-32 h-[5.25rem] shrink-0 rounded-2xl bg-rose-50 border border-rose-200"
           aria-hidden="true"
         >
           {/* 后方风速线 */}
@@ -95,7 +95,7 @@ export const BehaviorIllustration: React.FC<BehaviorIllustrationProps> = ({
       return (
         <svg
           viewBox="0 0 88 64"
-          className="w-20 h-14 shrink-0 rounded-xl bg-violet-50 border border-violet-200"
+          className="w-32 h-[5.25rem] shrink-0 rounded-2xl bg-violet-50 border border-violet-200"
           aria-hidden="true"
         >
           {/* 地面波纹 */}
@@ -131,7 +131,7 @@ export const ConsequenceIllustration: React.FC<
       return (
         <svg
           viewBox="0 0 88 64"
-          className="w-20 h-14 shrink-0 rounded-xl bg-rose-50 border border-rose-200"
+          className="w-32 h-[5.25rem] shrink-0 rounded-2xl bg-rose-50 border border-rose-200"
           aria-hidden="true"
         >
           {/* 弯腰人物 */}
@@ -155,7 +155,7 @@ export const ConsequenceIllustration: React.FC<
       return (
         <svg
           viewBox="0 0 88 64"
-          className="w-20 h-14 shrink-0 rounded-xl bg-amber-50 border border-amber-200"
+          className="w-32 h-[5.25rem] shrink-0 rounded-2xl bg-amber-50 border border-amber-200"
           aria-hidden="true"
         >
           {/* 人物捂喉咳嗽 */}
@@ -174,7 +174,7 @@ export const ConsequenceIllustration: React.FC<
       return (
         <svg
           viewBox="0 0 88 64"
-          className="w-20 h-14 shrink-0 rounded-xl bg-orange-50 border border-orange-200"
+          className="w-32 h-[5.25rem] shrink-0 rounded-2xl bg-orange-50 border border-orange-200"
           aria-hidden="true"
         >
           {/* 人物双手卡喉 */}
@@ -197,7 +197,7 @@ export const ConsequenceIllustration: React.FC<
       return (
         <svg
           viewBox="0 0 88 64"
-          className="w-20 h-14 shrink-0 rounded-xl bg-purple-50 border border-purple-200"
+          className="w-32 h-[5.25rem] shrink-0 rounded-2xl bg-purple-50 border border-purple-200"
           aria-hidden="true"
         >
           {/* 弯腰捂肚子人物 */}

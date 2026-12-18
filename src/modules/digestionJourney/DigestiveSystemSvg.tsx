@@ -18,13 +18,32 @@ const BADGE_POSITIONS: Record<string, OrganBadgePos> = {
   anus: { x: 210, y: 486, labelX: 72, labelY: 486, align: 'end' },
 };
 
-const FOOD_BOLUS_POS: Record<number, { cx: number; cy: number }> = {
-  0: { cx: 164, cy: 109 },
-  1: { cx: 205, cy: 192 },
-  2: { cx: 234, cy: 278 },
-  3: { cx: 214, cy: 382 },
-  4: { cx: 144, cy: 372 },
-  5: { cx: 210, cy: 486 },
+const ORGAN_CHANNEL_PATHS: Record<number, { path: string; dur: string; color: string }> = {
+  0: {
+    path: 'M 148 105 Q 174 108, 200 114',
+    dur: '1.3s',
+    color: '#FACC15',
+  },
+  1: {
+    path: 'M 204 128 L 204 242',
+    dur: '1.4s',
+    color: '#FACC15',
+  },
+  2: {
+    path: 'M 206 248 Q 190 294, 232 302 Q 264 290, 250 262 Q 224 254, 206 248',
+    dur: '2.0s',
+    color: '#FDE047',
+  },
+  3: {
+    path: 'M 164 352 C 208 344, 256 346, 256 356 C 256 366, 162 358, 162 369 C 162 380, 256 372, 256 383 C 256 394, 162 386, 162 397 C 162 408, 256 400, 256 410 C 256 420, 186 418, 164 414',
+    dur: '3.0s',
+    color: '#FDE047',
+  },
+  4: {
+    path: 'M 136 422 L 136 332 L 282 332 L 282 436 L 210 436 L 210 472',
+    dur: '2.6s',
+    color: '#A16207',
+  },
 };
 
 export const DigestiveSystemSvg: React.FC = () => {
@@ -38,8 +57,8 @@ export const DigestiveSystemSvg: React.FC = () => {
   };
 
   const isSelected = (index: number) => selectedOrganIndex === index;
-  const activeBolus =
-    selectedOrganIndex !== null ? FOOD_BOLUS_POS[selectedOrganIndex] : null;
+  const activeChannel =
+    selectedOrganIndex !== null ? ORGAN_CHANNEL_PATHS[selectedOrganIndex] : null;
 
   return (
     <div className="relative h-full w-full bg-white rounded-3xl border-2 border-cream-300 shadow-sm flex flex-col items-center justify-center p-4 overflow-hidden">
@@ -354,27 +373,21 @@ export const DigestiveSystemSvg: React.FC = () => {
           </g>
         )}
 
-        {/* 食物小圆球动态指示器 */}
-        {activeBolus && (
-          <g className="pointer-events-none">
+        {/* 食物沿当前器官通道平滑移动（与粪便移动方式一致） */}
+        {activeChannel && (
+          <g key={`channel-bolus-${selectedOrganIndex}`} className="pointer-events-none">
             <circle
-              cx={activeBolus.cx}
-              cy={activeBolus.cy}
-              r="11"
-              fill="#FDE047"
-              stroke="#B45309"
-              strokeWidth="2.5"
-              className="animate-ping"
-              opacity="0.45"
-            />
-            <circle
-              cx={activeBolus.cx}
-              cy={activeBolus.cy}
-              r="7.5"
-              fill="#FACC15"
+              r="8.5"
+              fill={activeChannel.color}
               stroke="#FFFFFF"
-              strokeWidth="2"
-            />
+              strokeWidth="2.5"
+            >
+              <animateMotion
+                dur={activeChannel.dur}
+                repeatCount="indefinite"
+                path={activeChannel.path}
+              />
+            </circle>
           </g>
         )}
 

@@ -299,7 +299,7 @@ export const BehaviorChallengeView: React.FC = () => {
                   type="button"
                   disabled={isInputLocked || isMatched}
                   onClick={() => handleSelectBehavior(pair.id)}
-                  className={`px-4 py-2 rounded-2xl border-2 flex items-center justify-between text-left transition-all ${
+                  className={`px-3.5 py-1.5 rounded-2xl border-2 flex items-center justify-between text-left transition-all ${
                     isMatched
                       ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
                       : isSelected
@@ -371,7 +371,7 @@ export const BehaviorChallengeView: React.FC = () => {
                     isInputLocked || Boolean(matchedPair) || !selectedBehaviorId
                   }
                   onClick={() => handleSelectConsequence(consequence)}
-                  className={`px-5 py-2 rounded-2xl border-2 flex items-center justify-between text-left transition-all ${
+                  className={`px-4 py-1.5 rounded-2xl border-2 flex items-center justify-between text-left transition-all ${
                     matchedPair
                       ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
                       : selectedBehaviorId

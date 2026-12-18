@@ -234,20 +234,25 @@ export const OrganDetailCard: React.FC = () => {
               {activeOrgan.description}
             </p>
 
-            {/* 关键词徽章 */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {activeOrgan.keywords.map((kw) => (
-                <span
-                  key={kw}
-                  style={{
-                    borderColor: activeOrgan.borderColor,
-                    backgroundColor: activeOrgan.lightBg,
-                  }}
-                  className="px-3 py-1 rounded-xl border text-sm font-extrabold text-ink-900"
-                >
-                  ✓ {kw}
-                </span>
-              ))}
+            {/* 关键词大字区 + 要求学生念出关键字 */}
+            <div className="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-3 space-y-2">
+              <div className="text-sm font-black text-amber-900">
+                📢 全班一起大声念出关键字：
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {activeOrgan.keywords.map((kw) => (
+                  <span
+                    key={kw}
+                    style={{
+                      borderColor: activeOrgan.borderColor,
+                      backgroundColor: activeOrgan.lightBg,
+                    }}
+                    className="px-4 py-1.5 rounded-2xl border-2 text-xl font-black text-ink-900 shadow-sm"
+                  >
+                    ✓ {kw}
+                  </span>
+                ))}
+              </div>
             </div>
 
             {/* 小肠专属：6 米长度对比弹窗触发按钮 */}
