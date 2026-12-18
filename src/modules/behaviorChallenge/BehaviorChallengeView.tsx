@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useClassroom } from '../../context/ClassroomContext';
 import { soundEngine } from '../../utils/sound';
+import { BehaviorIllustration } from './BehaviorIllustration';
 
 // 右侧后果卡打乱展示顺序，避免与左侧一对一齐平
 const CONSEQUENCE_ORDER = ['呕吐', '哽着', '噎着', '肚子痛'];
@@ -305,7 +306,7 @@ export const BehaviorChallengeView: React.FC = () => {
                           : 'bg-cream-50 border-cream-200 text-ink-900 hover:border-sky-400'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <span
                       className={`w-8 h-8 rounded-xl flex items-center justify-center font-black text-base shrink-0 ${
                         isMatched
@@ -317,12 +318,13 @@ export const BehaviorChallengeView: React.FC = () => {
                     >
                       {idx + 1}
                     </span>
-                    <div>
+                    <BehaviorIllustration iconKey={pair.iconKey} />
+                    <div className="min-w-0">
                       <div className="text-xl font-black leading-tight">
                         {pair.behavior}
                       </div>
                       {isMatched && (
-                        <div className="text-xs font-bold text-emerald-800 mt-0.5">
+                        <div className="text-xs font-bold text-emerald-800 mt-0.5 line-clamp-2">
                           {pair.explanation}
                         </div>
                       )}

@@ -1,12 +1,19 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
   Ruler,
   Sparkles,
+  Square,
+  Volume2,
 } from 'lucide-react';
 import { useClassroom } from '../../context/ClassroomContext';
+import {
+  isSpeechSupported,
+  speakChinese,
+  stopSpeaking,
+} from '../../utils/speech';
 
 export const OrganDetailCard: React.FC = () => {
   const {
@@ -18,9 +25,34 @@ export const OrganDetailCard: React.FC = () => {
     setLengthModalOpen,
   } = useClassroom();
 
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
   const organs = dataset.organs;
   const activeOrgan =
     selectedOrganIndex !== null ? organs[selectedOrganIndex] : null;
+
+  useEffect(() => {
+    stopSpeaking();
+    setIsSpeaking(false);
+    return () => {
+      stopSpeaking();
+    };
+  }, [selectedOrganIndex]);
+
+  const handleToggleSpeak = () => {
+    if (!activeOrgan) return;
+    if (isSpeaking) {
+      stopSpeaking();
+      setIsSpeaking(false);
+      return;
+    }
+    setIsSpeaking(true);
+    speakChinese(
+      `${activeOrgan.name}。${activeOrgan.description}`,
+      () => setIsSpeaking(false),
+      () => setIsSpeaking(false)
+    );
+  };
 
   return (
     <div className="h-full flex flex-col gap-4 min-h-0">
@@ -163,12 +195,37 @@ export const OrganDetailCard: React.FC = () => {
               </div>
 
               <div className="flex flex-col items-end gap-1.5 shrink-0">
-                <span className="px-3.5 py-1 rounded-xl bg-cream-100 border border-cream-300 text-sm font-extrabold text-ink-700">
-                  课本 {activeOrgan.textbookPage}
-                </span>
-                <span className="px-3.5 py-1 rounded-xl bg-sky-50 border border-sky-200 text-sm font-extrabold text-sky-800">
-                  活动本 {activeOrgan.workbookPage}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="px-3.5 py-1 rounded-xl bg-cream-100 border border-cream-300 text-sm font-extrabold text-ink-700">
+                    课本 {activeOrgan.textbookPage}
+                  </span>
+                  <span className="px-3.5 py-1 rounded-xl bg-sky-50 border border-sky-200 text-sm font-extrabold text-sky-800">
+                    活动本 {activeOrgan.workbookPage}
+                  </span>
+                </div>
+                {isSpeechSupported() && (
+                  <button
+                    type="button"
+                    onClick={handleToggleSpeak}
+                    className={`mt-1 px-4 py-2 rounded-xl text-sm font-black flex items-center gap-2 shadow-sm transition-colors ${
+                      isSpeaking
+                        ? 'bg-rose-600 hover:bg-rose-500 text-white'
+                        : 'bg-amber-500 hover:bg-amber-400 text-ink-900'
+                    }`}
+                  >
+                    {isSpeaking ? (
+                      <>
+                        <Square className="w-4 h-4 fill-current" />
+                        <span>停止朗读</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="w-4 h-4" />
+                        <span>读出器官用处</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             </div>
 

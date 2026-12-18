@@ -3,19 +3,23 @@ import {
   ArrowRight,
   CheckCircle2,
   Columns2,
+  GripVertical,
   Lock,
   RotateCcw,
   Sparkles,
-  Undo2,
   Unlock,
+  X,
 } from 'lucide-react';
 import { useClassroom } from '../../context/ClassroomContext';
 import { OrganItem } from '../../types/digestion';
 import { soundEngine } from '../../utils/sound';
 
 type StageMode = 'P' | 'Q' | 'compare';
+type SlotArray = (OrganItem['id'] | null)[];
 
-// 打乱顺序供前测/后测独立思考点选
+const EMPTY_SLOTS = (): SlotArray => [null, null, null, null, null, null];
+
+// 打乱顺序供前测/后测独立思考拖放
 const SCRAMBLED_IDS: OrganItem['id'][] = [
   'stomach',
   'mouth',
@@ -40,56 +44,81 @@ export const PreTestView: React.FC = () => {
   const correctOrderIds = dataset.organs.map((o) => o.id);
 
   const [mode, setMode] = useState<StageMode>('P');
-  const [pPath, setPPath] = useState<OrganItem['id'][]>([]);
-  const [qPath, setQPath] = useState<OrganItem['id'][]>([]);
+  const [pSlots, setPSlots] = useState<SlotArray>(EMPTY_SLOTS);
+  const [qSlots, setQSlots] = useState<SlotArray>(EMPTY_SLOTS);
   const [pLocked, setPLocked] = useState(false);
   const [qLocked, setQLocked] = useState(false);
+  const [draggedOrganId, setDraggedOrganId] = useState<OrganItem['id'] | null>(
+    null
+  );
+  const [dragOverSlot, setDragOverSlot] = useState<number | null>(null);
 
   useEffect(() => {
     setMode('P');
-    setPPath([]);
-    setQPath([]);
+    setPSlots(EMPTY_SLOTS());
+    setQSlots(EMPTY_SLOTS());
     setPLocked(false);
     setQLocked(false);
+    setDraggedOrganId(null);
+    setDragOverSlot(null);
   }, [resetVersion]);
 
-  const currentPath = mode === 'P' ? pPath : qPath;
+  const currentSlots = mode === 'P' ? pSlots : qSlots;
   const isCurrentLocked = mode === 'P' ? pLocked : qLocked;
 
-  const setCurrentPath = (next: OrganItem['id'][]) => {
-    if (mode === 'P') setPPath(next);
-    else if (mode === 'Q') setQPath(next);
+  const setCurrentSlots = (next: SlotArray) => {
+    if (mode === 'P') setPSlots(next);
+    else if (mode === 'Q') setQSlots(next);
   };
 
-  const handleSelectOrgan = (id: OrganItem['id']) => {
+  const filledCount = (slots: SlotArray) => slots.filter(Boolean).length;
+
+  const placeOrganInSlot = (organId: OrganItem['id'], targetIdx: number) => {
     if (isInputLocked || mode === 'compare' || isCurrentLocked) return;
-    if (currentPath.includes(id)) return;
-    const next = [...currentPath, id];
-    setCurrentPath(next);
-    soundEngine.playOrganSelect(next.length);
-    lockInputFor(180);
+    const next = [...currentSlots];
+    const existingIdx = next.indexOf(organId);
+    const displaced = next[targetIdx];
+
+    if (existingIdx !== -1) {
+      next[existingIdx] = displaced;
+    }
+    next[targetIdx] = organId;
+
+    setCurrentSlots(next);
+    soundEngine.playOrganSelect(targetIdx + 1);
+    lockInputFor(160);
   };
 
-  const handleUndo = () => {
-    if (isInputLocked || isCurrentLocked || currentPath.length === 0) return;
-    setCurrentPath(currentPath.slice(0, -1));
+  const handleQuickClickOrgan = (organId: OrganItem['id']) => {
+    if (isInputLocked || mode === 'compare' || isCurrentLocked) return;
+    if (currentSlots.includes(organId)) return;
+    const firstEmpty = currentSlots.indexOf(null);
+    if (firstEmpty === -1) return;
+    placeOrganInSlot(organId, firstEmpty);
+  };
+
+  const handleRemoveFromSlot = (slotIdx: number) => {
+    if (isInputLocked || isCurrentLocked || !currentSlots[slotIdx]) return;
+    const next = [...currentSlots];
+    next[slotIdx] = null;
+    setCurrentSlots(next);
     soundEngine.playClick();
   };
 
-  const handleClearPath = () => {
+  const handleClearSlots = () => {
     if (isInputLocked || isCurrentLocked) return;
-    setCurrentPath([]);
+    setCurrentSlots(EMPTY_SLOTS());
     soundEngine.playReset();
   };
 
   const handleToggleLock = () => {
     if (isInputLocked || mode === 'compare') return;
     if (mode === 'P') {
-      if (!pLocked && pPath.length === 0) return;
+      if (!pLocked && filledCount(pSlots) === 0) return;
       setPLocked(!pLocked);
       soundEngine.playSuccess();
     } else if (mode === 'Q') {
-      if (!qLocked && qPath.length === 0) return;
+      if (!qLocked && filledCount(qSlots) === 0) return;
       setQLocked(!qLocked);
       soundEngine.playSuccess();
     }
@@ -98,73 +127,131 @@ export const PreTestView: React.FC = () => {
   const handleSwitchMode = (nextMode: StageMode) => {
     if (isInputLocked) return;
     setMode(nextMode);
+    setDraggedOrganId(null);
+    setDragOverSlot(null);
     soundEngine.playClick();
     lockInputFor(200);
   };
 
-  const isExactCorrect = (path: OrganItem['id'][]) =>
-    path.length === correctOrderIds.length &&
-    path.every((id, idx) => id === correctOrderIds[idx]);
+  const isExactCorrect = (slots: SlotArray) =>
+    slots.every((id, idx) => id === correctOrderIds[idx]);
 
-  const renderPathChain = (
-    path: OrganItem['id'][],
-    emptyHint: string,
-    highlightCorrectness = false
-  ) => {
-    if (path.length === 0) {
-      return (
-        <div className="h-full flex items-center justify-center text-lg font-bold text-ink-500 border-2 border-dashed border-cream-300 rounded-2xl p-6 text-center">
-          {emptyHint}
-        </div>
-      );
-    }
+  const renderDropSlots = (
+    slots: SlotArray,
+    interactive: boolean,
+    highlightCorrectness: boolean
+  ) => (
+    <div className="grid grid-cols-2 gap-3 h-full">
+      {slots.map((id, idx) => {
+        const organ = id ? organMap.get(id) : null;
+        const isRightPos = id !== null && correctOrderIds[idx] === id;
+        const isOver = interactive && dragOverSlot === idx;
 
-    return (
-      <div className="grid grid-cols-2 gap-2.5">
-        {path.map((id, idx) => {
-          const organ = organMap.get(id)!;
-          const isRightPos = correctOrderIds[idx] === id;
-          return (
-            <div
-              key={`${id}-${idx}`}
-              style={{
-                backgroundColor: organ.lightBg,
-                borderColor: highlightCorrectness
-                  ? isRightPos
-                    ? '#10B981'
-                    : '#F43F5E'
-                  : organ.borderColor,
-              }}
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl border-2 shadow-sm"
-            >
-              <div className="flex items-center gap-2.5">
-                <span
-                  style={{ backgroundColor: organ.color }}
-                  className="w-8 h-8 rounded-xl text-white font-black flex items-center justify-center text-base shrink-0"
-                >
-                  {idx + 1}
-                </span>
-                <span className="text-xl font-black text-ink-900">
-                  {organ.name}
-                </span>
-              </div>
-              {highlightCorrectness && (
-                <span
-                  className={`text-xs font-extrabold px-2 py-0.5 rounded-full ${
-                    isRightPos
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-rose-600 text-white'
+        return (
+          <div
+            key={idx}
+            onDragOver={(e) => {
+              if (!interactive || isCurrentLocked) return;
+              e.preventDefault();
+              if (dragOverSlot !== idx) setDragOverSlot(idx);
+            }}
+            onDragLeave={() => {
+              if (dragOverSlot === idx) setDragOverSlot(null);
+            }}
+            onDrop={(e) => {
+              if (!interactive || isCurrentLocked) return;
+              e.preventDefault();
+              const droppedId =
+                (e.dataTransfer.getData('text/plain') as OrganItem['id']) ||
+                draggedOrganId;
+              setDragOverSlot(null);
+              setDraggedOrganId(null);
+              if (droppedId && organMap.has(droppedId)) {
+                placeOrganInSlot(droppedId, idx);
+              }
+            }}
+            style={{
+              backgroundColor: organ ? organ.lightBg : undefined,
+              borderColor: isOver
+                ? '#F59E0B'
+                : organ
+                  ? highlightCorrectness
+                    ? isRightPos
+                      ? '#10B981'
+                      : '#F43F5E'
+                    : organ.borderColor
+                  : undefined,
+            }}
+            className={`rounded-2xl border-2 px-3.5 py-2.5 flex items-center justify-between transition-all ${
+              organ
+                ? 'shadow-sm'
+                : isOver
+                  ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-300 scale-[1.02]'
+                  : 'bg-cream-50 border-dashed border-cream-300'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span
+                style={{ backgroundColor: organ ? organ.color : '#CBD5E1' }}
+                className="w-8 h-8 rounded-xl text-white font-black flex items-center justify-center text-base shrink-0"
+              >
+                {idx + 1}
+              </span>
+
+              {organ ? (
+                <div
+                  draggable={interactive && !isCurrentLocked}
+                  onDragStart={(e) => {
+                    if (!interactive || isCurrentLocked) return;
+                    setDraggedOrganId(organ.id);
+                    e.dataTransfer.setData('text/plain', organ.id);
+                  }}
+                  onDragEnd={() => {
+                    setDraggedOrganId(null);
+                    setDragOverSlot(null);
+                  }}
+                  className={`flex items-center gap-1.5 min-w-0 ${
+                    interactive && !isCurrentLocked ? 'cursor-grab active:cursor-grabbing' : ''
                   }`}
                 >
-                  {isRightPos ? '顺序正确' : '位置有误'}
+                  <span className="text-xl font-black text-ink-900 truncate">
+                    {organ.name}
+                  </span>
+                </div>
+              ) : (
+                <span className="text-sm font-bold text-ink-500">
+                  {interactive ? `拖入第 ${idx + 1} 站` : `第 ${idx + 1} 站（未填）`}
                 </span>
               )}
             </div>
-          );
-        })}
-      </div>
-    );
-  };
+
+            {organ && interactive && !isCurrentLocked && (
+              <button
+                type="button"
+                onClick={() => handleRemoveFromSlot(idx)}
+                className="p-1 rounded-lg hover:bg-black/10 text-ink-700 shrink-0"
+                title="移出此格"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+
+            {organ && highlightCorrectness && (
+              <span
+                className={`text-xs font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
+                  isRightPos
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-rose-600 text-white'
+                }`}
+              >
+                {isRightPos ? '正确' : '有误'}
+              </span>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
 
   return (
     <div className="h-full w-full max-w-[1600px] mx-auto px-6 py-4 pb-20 flex flex-col gap-4 min-h-0">
@@ -240,16 +327,12 @@ export const PreTestView: React.FC = () => {
                   )}
                 </div>
                 <span className="text-sm font-bold text-ink-500">
-                  已串联 {pPath.length} / 6 个器官
+                  已填入 {filledCount(pSlots)} / 6 格
                 </span>
               </div>
 
               <div className="flex-1 min-h-0">
-                {renderPathChain(
-                  pPath,
-                  '尚未绘制 P 图，请点击上方“P 图（课前猜想）”进行串联。',
-                  showAnswersAndTP
-                )}
+                {renderDropSlots(pSlots, false, showAnswersAndTP)}
               </div>
 
               <div className="mt-3 pt-3 border-t border-cream-200 text-sm text-ink-700 font-medium">
@@ -270,15 +353,15 @@ export const PreTestView: React.FC = () => {
                     </span>
                   )}
                 </div>
-                {showAnswersAndTP && qPath.length > 0 && (
+                {showAnswersAndTP && filledCount(qSlots) > 0 && (
                   <span
                     className={`text-sm font-extrabold px-3 py-1 rounded-full ${
-                      isExactCorrect(qPath)
+                      isExactCorrect(qSlots)
                         ? 'bg-emerald-600 text-white'
                         : 'bg-rose-100 text-rose-800'
                     }`}
                   >
-                    {isExactCorrect(qPath)
+                    {isExactCorrect(qSlots)
                       ? '✓ 6 大器官顺序完全正确！'
                       : '部分顺序可再讨论修正'}
                   </span>
@@ -286,11 +369,7 @@ export const PreTestView: React.FC = () => {
               </div>
 
               <div className="flex-1 min-h-0">
-                {renderPathChain(
-                  qPath,
-                  '尚未绘制 Q 图，请点击上方“Q 图（学后修正）”进行串联。',
-                  showAnswersAndTP
-                )}
+                {renderDropSlots(qSlots, false, showAnswersAndTP)}
               </div>
 
               <div className="mt-3 pt-3 border-t border-cream-200 text-sm text-ink-700 font-medium">
@@ -316,66 +395,77 @@ export const PreTestView: React.FC = () => {
         </div>
       ) : (
         <div className="flex-1 min-h-0 grid grid-cols-12 gap-5">
-          {/* 左侧：点击器官排序面板 */}
+          {/* 左侧：可拖拽器官卡片池 */}
           <div className="col-span-6 bg-white rounded-3xl border-2 border-cream-300 p-5 flex flex-col justify-between shadow-sm min-h-0">
             <div>
-              <div className="flex items-center justify-between">
-                <h3 className="text-2xl font-black text-ink-900">
-                  {mode === 'P'
-                    ? '步骤 1：请按你的猜想依次点击器官（P 图）'
-                    : '步骤 4：学完课文后，重新串联正确路径（Q 图）'}
-                </h3>
-              </div>
+              <h3 className="text-2xl font-black text-ink-900">
+                {mode === 'P'
+                  ? '步骤 1：请按你的猜想把器官拖进右侧格子（P 图）'
+                  : '步骤 4：学完课文后，把器官拖进正确顺序的格子（Q 图）'}
+              </h3>
               <p className="text-base text-ink-500 mt-1">
                 {isCurrentLocked
                   ? '当前快照已锁定！如需修改请先解锁，或切换至对比视图。'
-                  : '请依序点击下方 6 个器官卡片，将它们串联到右侧路径中。'}
+                  : '按住下方任意器官卡片拖进右侧 1–6 号格子（也可轻点自动填入空位）。'}
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-3.5 my-4">
               {scrambledOrgans.map((organ) => {
-                const chosenIndex = currentPath.indexOf(organ.id);
-                const isChosen = chosenIndex !== -1;
+                const placedSlotIdx = currentSlots.indexOf(organ.id);
+                const isPlaced = placedSlotIdx !== -1;
+
                 return (
-                  <button
+                  <div
                     key={organ.id}
-                    type="button"
-                    disabled={isInputLocked || isCurrentLocked || isChosen}
-                    onClick={() => handleSelectOrgan(organ.id)}
-                    style={{
-                      backgroundColor: isChosen ? organ.lightBg : '#FAF7F0',
-                      borderColor: isChosen ? organ.color : '#D8CCB4',
+                    draggable={!isInputLocked && !isCurrentLocked && !isPlaced}
+                    onDragStart={(e) => {
+                      if (isInputLocked || isCurrentLocked || isPlaced) return;
+                      setDraggedOrganId(organ.id);
+                      e.dataTransfer.setData('text/plain', organ.id);
                     }}
-                    className={`p-4 rounded-2xl border-2 flex items-center justify-between transition-all ${
-                      isChosen
-                        ? 'opacity-65 cursor-default'
+                    onDragEnd={() => {
+                      setDraggedOrganId(null);
+                      setDragOverSlot(null);
+                    }}
+                    onClick={() => handleQuickClickOrgan(organ.id)}
+                    style={{
+                      backgroundColor: isPlaced ? organ.lightBg : '#FAF7F0',
+                      borderColor: isPlaced ? organ.color : '#D8CCB4',
+                    }}
+                    className={`p-4 rounded-2xl border-2 flex items-center justify-between transition-all select-none ${
+                      isPlaced
+                        ? 'opacity-55 cursor-default'
                         : isCurrentLocked
                           ? 'opacity-50 cursor-not-allowed'
-                          : 'hover:scale-[1.02] hover:border-amber-500 cursor-pointer shadow-sm'
+                          : 'hover:scale-[1.02] hover:border-amber-500 cursor-grab active:cursor-grabbing shadow-sm'
                     }`}
                   >
-                    <div className="text-left">
-                      <div className="text-2xl font-black text-ink-900">
-                        {organ.name}
-                      </div>
-                      <div className="text-xs font-bold text-ink-500">
-                        {organ.englishName}
+                    <div className="flex items-center gap-2.5">
+                      <GripVertical className="w-5 h-5 text-ink-500 shrink-0" />
+                      <div className="text-left">
+                        <div className="text-2xl font-black text-ink-900">
+                          {organ.name}
+                        </div>
+                        <div className="text-xs font-bold text-ink-500">
+                          {organ.englishName}
+                        </div>
                       </div>
                     </div>
-                    {isChosen ? (
+
+                    {isPlaced ? (
                       <span
                         style={{ backgroundColor: organ.color }}
-                        className="w-9 h-9 rounded-xl text-white font-black flex items-center justify-center text-lg"
+                        className="px-2.5 py-1 rounded-xl text-white font-black text-sm"
                       >
-                        {chosenIndex + 1}
+                        第 {placedSlotIdx + 1} 格
                       </span>
                     ) : (
-                      <span className="px-3 py-1 rounded-xl bg-white border border-cream-300 text-sm font-bold text-ink-700">
-                        点击加入
+                      <span className="px-2.5 py-1 rounded-xl bg-white border border-cream-300 text-xs font-extrabold text-ink-700">
+                        拖入格子
                       </span>
                     )}
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -385,7 +475,7 @@ export const PreTestView: React.FC = () => {
             </div>
           </div>
 
-          {/* 右侧：当前路径串联区与快照锁定 */}
+          {/* 右侧：6 个编号目标格子 */}
           <div className="col-span-6 bg-white rounded-3xl border-2 border-cream-300 p-5 flex flex-col justify-between shadow-sm min-h-0">
             <div className="flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2.5">
@@ -396,43 +486,32 @@ export const PreTestView: React.FC = () => {
                       : 'bg-emerald-100 text-emerald-900'
                   }`}
                 >
-                  {mode === 'P' ? 'P 图路径' : 'Q 图路径'}
+                  {mode === 'P' ? 'P 图格子' : 'Q 图格子'}
                 </span>
                 <span className="text-base font-extrabold text-ink-700">
-                  已选 {currentPath.length} / 6 站
+                  已填入 {filledCount(currentSlots)} / 6 格
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={
-                    isInputLocked || isCurrentLocked || currentPath.length === 0
-                  }
-                  onClick={handleUndo}
-                  className="px-3 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-ink-900 text-sm font-extrabold flex items-center gap-1 disabled:opacity-40"
-                >
-                  <Undo2 className="w-4 h-4" />
-                  <span>撤销</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={
-                    isInputLocked || isCurrentLocked || currentPath.length === 0
-                  }
-                  onClick={handleClearPath}
-                  className="px-3 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-ink-900 text-sm font-extrabold flex items-center gap-1 disabled:opacity-40"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  <span>清空</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                disabled={
+                  isInputLocked ||
+                  isCurrentLocked ||
+                  filledCount(currentSlots) === 0
+                }
+                onClick={handleClearSlots}
+                className="px-3 py-1.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-ink-900 text-sm font-extrabold flex items-center gap-1 disabled:opacity-40"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span>清空格子</span>
+              </button>
             </div>
 
             <div className="flex-1 min-h-0 my-4">
-              {renderPathChain(
-                currentPath,
-                '请从左侧点击器官，按顺序串联食物在体内的旅行路线。',
+              {renderDropSlots(
+                currentSlots,
+                true,
                 mode === 'Q' && showAnswersAndTP
               )}
             </div>
@@ -440,7 +519,7 @@ export const PreTestView: React.FC = () => {
             <div className="flex items-center justify-between gap-3 pt-3 border-t border-cream-200 shrink-0">
               <button
                 type="button"
-                disabled={isInputLocked || currentPath.length === 0}
+                disabled={isInputLocked || filledCount(currentSlots) === 0}
                 onClick={handleToggleLock}
                 className={`flex-1 py-3 px-4 rounded-2xl text-lg font-black flex items-center justify-center gap-2 transition-colors disabled:opacity-40 ${
                   isCurrentLocked

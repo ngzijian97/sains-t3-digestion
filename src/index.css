@@ -58,3 +58,70 @@
 .animate-bag-squish {
   animation: bagSquish 0.32s ease-out;
 }
+
+@keyframes talkBubble {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.08);
+  }
+}
+
+@keyframes runBob {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate(3px, -3px) rotate(2deg);
+  }
+}
+
+@keyframes jumpBounce {
+  0%,
+  100% {
+    transform: translateY(2px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes fastShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-2px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+
+.animate-talk-bubble {
+  animation: talkBubble 1.1s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.animate-run-bob {
+  animation: runBob 0.55s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.animate-jump-bounce {
+  animation: jumpBounce 0.75s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.animate-fast-shake {
+  animation: fastShake 0.35s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
