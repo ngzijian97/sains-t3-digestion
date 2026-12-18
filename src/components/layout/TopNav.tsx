@@ -1,27 +1,34 @@
 import React from 'react';
-import { BookOpen } from 'lucide-react';
+import { Home } from 'lucide-react';
 import { useClassroom } from '../../context/ClassroomContext';
 
 export const TopNav: React.FC = () => {
-  const { dataset, activeTab, setActiveTab, isInputLocked } = useClassroom();
+  const { dataset, activeTab, setActiveTab, returnToCover, isInputLocked } =
+    useClassroom();
 
   return (
     <header className="shrink-0 bg-white/95 border-b-2 border-cream-300 px-6 py-3 shadow-sm">
       <div className="max-w-[1600px] mx-auto flex items-center justify-between gap-5">
-        {/* 单元标识 */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* 单元标识（点击返回封面） */}
+        <button
+          type="button"
+          disabled={isInputLocked}
+          onClick={returnToCover}
+          title="返回封面页"
+          className="flex items-center gap-3 shrink-0 text-left hover:opacity-85 transition-opacity disabled:opacity-50"
+        >
           <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-sm">
-            <BookOpen className="w-6 h-6" />
+            <Home className="w-6 h-6" />
           </div>
           <div>
             <div className="text-xs font-bold tracking-wider text-amber-700 uppercase">
-              {dataset.meta.grade} · {dataset.meta.subject}
+              {dataset.meta.grade} · {dataset.meta.subject}（返回封面）
             </div>
             <h1 className="text-xl font-extrabold text-ink-900 leading-tight">
               {dataset.meta.unit}
             </h1>
           </div>
-        </div>
+        </button>
 
         {/* 4 个大按钮导航 */}
         <nav

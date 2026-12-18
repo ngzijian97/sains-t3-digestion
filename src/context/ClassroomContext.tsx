@@ -14,6 +14,9 @@ const dataset = digestionJson as DigestionDataset;
 
 interface ClassroomContextValue {
   dataset: DigestionDataset;
+  showCover: boolean;
+  enterClassroom: (tab?: TabId) => void;
+  returnToCover: () => void;
   activeTab: TabId;
   setActiveTab: (tab: TabId) => void;
   isMuted: boolean;
@@ -37,7 +40,8 @@ const ClassroomContext = createContext<ClassroomContextValue | null>(null);
 export const ClassroomProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [activeTab, setActiveTabState] = useState<TabId>('digestion-journey');
+  const [showCover, setShowCover] = useState(true);
+  const [activeTab, setActiveTabState] = useState<TabId>('pre-test');
   const [isMuted, setIsMuted] = useState(true);
   const [showAnswersAndTP, setShowAnswersAndTP] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -192,10 +196,28 @@ export const ClassroomProvider: React.FC<{ children: React.ReactNode }> = ({
     soundEngine.playReset();
   }, [activeTab]);
 
+  const enterClassroom = useCallback((tab: TabId = 'pre-test') => {
+    soundEngine.unlock();
+    soundEngine.playClick();
+    setActiveTabState(tab);
+    setShowCover(false);
+  }, []);
+
+  const returnToCover = useCallback(() => {
+    if (isInputLocked) return;
+    setIsPlaying(false);
+    setIsLengthModalOpen(false);
+    soundEngine.playClick();
+    setShowCover(true);
+  }, [isInputLocked]);
+
   return (
     <ClassroomContext.Provider
       value={{
         dataset,
+        showCover,
+        enterClassroom,
+        returnToCover,
         activeTab,
         setActiveTab,
         isMuted,

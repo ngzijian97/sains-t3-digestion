@@ -89,9 +89,20 @@ class SoundEngine {
   }
 
   public playSuccess() {
-    this.playTone(523.25, 0.1, 'sine', 0.11, 0);
-    this.playTone(659.25, 0.1, 'sine', 0.11, 0.08);
-    this.playTone(783.99, 0.18, 'sine', 0.12, 0.16);
+    this.playTone(523.25, 0.1, 'sine', 0.12, 0);
+    this.playTone(659.25, 0.1, 'sine', 0.12, 0.08);
+    this.playTone(783.99, 0.18, 'sine', 0.13, 0.16);
+  }
+
+  public playCorrect() {
+    this.playTone(587.33, 0.1, 'triangle', 0.14, 0);
+    this.playTone(783.99, 0.12, 'triangle', 0.15, 0.09);
+    this.playTone(1046.5, 0.24, 'sine', 0.16, 0.18);
+  }
+
+  public playWrong() {
+    this.playTone(220, 0.14, 'sawtooth', 0.1, 0);
+    this.playTone(165, 0.22, 'sawtooth', 0.11, 0.13);
   }
 
   public playTimerEnd() {

@@ -81,6 +81,45 @@
   animation: stoolMove 1.4s ease-in-out infinite;
 }
 
+@keyframes wrongShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-8px);
+  }
+  40% {
+    transform: translateX(8px);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+.animate-wrong-shake {
+  animation: wrongShake 0.45s ease-in-out;
+}
+
+@keyframes correctPop {
+  0% {
+    transform: scale(0.95);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-correct-pop {
+  animation: correctPop 0.35s ease-out;
+}
+
 @keyframes talkBubble {
   0%,
   100% {

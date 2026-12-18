@@ -39,7 +39,12 @@ export const BehaviorChallengeView: React.FC = () => {
     null
   );
   const [matchedIds, setMatchedIds] = useState<string[]>([]);
-  const [wrongFeedback, setWrongFeedback] = useState<string | null>(null);
+  const [justMatchedId, setJustMatchedId] = useState<string | null>(null);
+  const [wrongConsequence, setWrongConsequence] = useState<string | null>(null);
+  const [feedbackBanner, setFeedbackBanner] = useState<{
+    type: 'correct' | 'wrong';
+    text: string;
+  } | null>(null);
   const [spotlightId, setSpotlightId] = useState<string | null>(null);
   const [localReveal, setLocalReveal] = useState(false);
 
@@ -47,11 +52,14 @@ export const BehaviorChallengeView: React.FC = () => {
   const [secondsLeft, setSecondsLeft] = useState(ROLEPLAY_SECONDS);
   const [timerRunning, setTimerRunning] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const feedbackTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     setSelectedBehaviorId(null);
     setMatchedIds([]);
-    setWrongFeedback(null);
+    setJustMatchedId(null);
+    setWrongConsequence(null);
+    setFeedbackBanner(null);
     setSpotlightId(null);
     setLocalReveal(false);
     setSecondsLeft(ROLEPLAY_SECONDS);
@@ -90,7 +98,8 @@ export const BehaviorChallengeView: React.FC = () => {
 
   const handleSelectBehavior = (id: string) => {
     if (isInputLocked || isRevealed || matchedIds.includes(id)) return;
-    setWrongFeedback(null);
+    setFeedbackBanner(null);
+    setWrongConsequence(null);
     setSelectedBehaviorId((prev) => (prev === id ? null : id));
     soundEngine.playClick();
   };
@@ -100,19 +109,36 @@ export const BehaviorChallengeView: React.FC = () => {
     const targetPair = pairs.find((p) => p.id === selectedBehaviorId);
     if (!targetPair) return;
 
+    if (feedbackTimerRef.current !== null) {
+      window.clearTimeout(feedbackTimerRef.current);
+    }
+
     if (targetPair.consequence === consequence) {
       const nextMatched = [...matchedIds, targetPair.id];
       setMatchedIds(nextMatched);
       setSelectedBehaviorId(null);
-      setWrongFeedback(null);
-      soundEngine.playSuccess();
-      lockInputFor(300);
+      setWrongConsequence(null);
+      setJustMatchedId(targetPair.id);
+      setFeedbackBanner({
+        type: 'correct',
+        text: `答对了！【${targetPair.behavior}】会导致【${targetPair.consequence}】！（${targetPair.explanation}）`,
+      });
+      soundEngine.playCorrect();
+      lockInputFor(350);
+      feedbackTimerRef.current = window.setTimeout(() => {
+        setJustMatchedId(null);
+      }, 900);
     } else {
-      setWrongFeedback(
-        `“${targetPair.behavior}”通常不会直接导致“${consequence}”，再想一想！`
-      );
-      soundEngine.playReset();
-      lockInputFor(300);
+      setWrongConsequence(consequence);
+      setFeedbackBanner({
+        type: 'wrong',
+        text: `再想一想！“${targetPair.behavior}”通常不会直接导致“${consequence}”哦！`,
+      });
+      soundEngine.playWrong();
+      lockInputFor(350);
+      feedbackTimerRef.current = window.setTimeout(() => {
+        setWrongConsequence(null);
+      }, 600);
     }
   };
 
@@ -125,7 +151,8 @@ export const BehaviorChallengeView: React.FC = () => {
     if (!matchedIds.includes(pick.id)) {
       setSelectedBehaviorId(pick.id);
     }
-    setWrongFeedback(null);
+    setFeedbackBanner(null);
+    setWrongConsequence(null);
     soundEngine.playOrganSelect(Math.floor(Math.random() * 6) + 1);
     lockInputFor(250);
   };
@@ -133,7 +160,8 @@ export const BehaviorChallengeView: React.FC = () => {
   const handleToggleReveal = () => {
     if (isInputLocked) return;
     setLocalReveal((v) => !v);
-    setWrongFeedback(null);
+    setFeedbackBanner(null);
+    setWrongConsequence(null);
     soundEngine.playModalOpen();
   };
 
@@ -254,22 +282,26 @@ export const BehaviorChallengeView: React.FC = () => {
         </div>
       </div>
 
-      {/* 状态提示条（随机抽题 / 错误提示） */}
-      {(spotlightPair || wrongFeedback) && (
+      {/* 状态提示条（答对/答错明显反馈 / 随机抽题） */}
+      {(spotlightPair || feedbackBanner) && (
         <div
-          className={`rounded-2xl px-5 py-2.5 flex items-center justify-between border-2 shrink-0 ${
-            wrongFeedback
-              ? 'bg-rose-50 border-rose-300 text-rose-900'
-              : 'bg-amber-50 border-amber-300 text-amber-950'
+          className={`rounded-2xl px-5 py-2.5 flex items-center justify-between border-2 shrink-0 transition-all ${
+            feedbackBanner?.type === 'wrong'
+              ? 'bg-rose-100 border-rose-500 text-rose-950 animate-wrong-shake'
+              : feedbackBanner?.type === 'correct'
+                ? 'bg-emerald-100 border-emerald-500 text-emerald-950 animate-correct-pop'
+                : 'bg-amber-50 border-amber-300 text-amber-950'
           }`}
         >
-          <span className="text-lg font-extrabold">
-            {wrongFeedback
-              ? `⚠️ ${wrongFeedback}`
-              : `🎯 抽中题目：请表演或说出【${spotlightPair?.behavior}】会造成什么后果？`}
+          <span className="text-lg font-black">
+            {feedbackBanner?.type === 'wrong'
+              ? `❌ ${feedbackBanner.text}`
+              : feedbackBanner?.type === 'correct'
+                ? `✅ ${feedbackBanner.text}`
+                : `🎯 抽中题目：请表演或说出【${spotlightPair?.behavior}】会造成什么后果？`}
           </span>
-          {spotlightPair && !wrongFeedback && (
-            <span className="text-sm font-bold text-amber-700">
+          {spotlightPair && !feedbackBanner && (
+            <span className="text-sm font-bold text-amber-700 shrink-0">
               点击右侧对应后果卡完成配对
             </span>
           )}
@@ -290,6 +322,7 @@ export const BehaviorChallengeView: React.FC = () => {
           <div className="flex-1 grid grid-rows-4 gap-2.5 min-h-0">
             {pairs.map((pair, idx) => {
               const isMatched = isRevealed || matchedIds.includes(pair.id);
+              const isJustMatched = justMatchedId === pair.id;
               const isSelected = selectedBehaviorId === pair.id;
               const isSpot = spotlightId === pair.id;
 
@@ -301,7 +334,11 @@ export const BehaviorChallengeView: React.FC = () => {
                   onClick={() => handleSelectBehavior(pair.id)}
                   className={`px-3.5 py-1.5 rounded-2xl border-2 flex items-center justify-between text-left transition-all ${
                     isMatched
-                      ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
+                      ? `bg-emerald-50 border-emerald-500 text-emerald-950 ${
+                          isJustMatched
+                            ? 'ring-4 ring-emerald-300 animate-correct-pop'
+                            : ''
+                        }`
                       : isSelected
                         ? 'bg-sky-600 border-sky-700 text-white shadow-md scale-[1.01]'
                         : isSpot
@@ -362,6 +399,9 @@ export const BehaviorChallengeView: React.FC = () => {
                   p.consequence === consequence &&
                   (isRevealed || matchedIds.includes(p.id))
               );
+              const isJustMatched =
+                matchedPair && justMatchedId === matchedPair.id;
+              const isWrong = wrongConsequence === consequence;
 
               return (
                 <button
@@ -372,11 +412,17 @@ export const BehaviorChallengeView: React.FC = () => {
                   }
                   onClick={() => handleSelectConsequence(consequence)}
                   className={`px-4 py-1.5 rounded-2xl border-2 flex items-center justify-between text-left transition-all ${
-                    matchedPair
-                      ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
-                      : selectedBehaviorId
-                        ? 'bg-rose-50 border-rose-300 text-ink-900 hover:bg-rose-100 hover:border-rose-500 cursor-pointer shadow-sm'
-                        : 'bg-cream-50 border-cream-200 text-ink-700 opacity-85 cursor-default'
+                    isWrong
+                      ? 'bg-rose-200 border-rose-600 text-rose-950 ring-4 ring-rose-300 animate-wrong-shake'
+                      : matchedPair
+                        ? `bg-emerald-50 border-emerald-500 text-emerald-950 ${
+                            isJustMatched
+                              ? 'ring-4 ring-emerald-300 animate-correct-pop'
+                              : ''
+                          }`
+                        : selectedBehaviorId
+                          ? 'bg-rose-50 border-rose-300 text-ink-900 hover:bg-rose-100 hover:border-rose-500 cursor-pointer shadow-sm'
+                          : 'bg-cream-50 border-cream-200 text-ink-700 opacity-85 cursor-default'
                   }`}
                 >
                   <div className="flex items-center gap-3">

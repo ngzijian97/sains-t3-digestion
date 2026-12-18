@@ -2,13 +2,18 @@ import React from 'react';
 import { ClassroomProvider, useClassroom } from './context/ClassroomContext';
 import { TopNav } from './components/layout/TopNav';
 import { TeacherControlBar } from './components/layout/TeacherControlBar';
+import { CoverView } from './components/cover/CoverView';
 import { PreTestView } from './modules/preTest/PreTestView';
 import { SqueezeSimView } from './modules/squeezeSim/SqueezeSimView';
 import { DigestionJourneyView } from './modules/digestionJourney/DigestionJourneyView';
 import { BehaviorChallengeView } from './modules/behaviorChallenge/BehaviorChallengeView';
 
 const ClassroomStage: React.FC = () => {
-  const { activeTab } = useClassroom();
+  const { showCover, activeTab } = useClassroom();
+
+  if (showCover) {
+    return <CoverView />;
+  }
 
   return (
     <div className="h-screen w-screen overflow-hidden flex flex-col bg-cream-100 text-ink-900">

@@ -51,7 +51,7 @@ export function speakChinese(
 
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = 'zh-CN';
-  utterance.rate = 1.16;
+  utterance.rate = 0.98;
   utterance.pitch = 1.0;
 
   const voice = pickNaturalChineseVoice(window.speechSynthesis.getVoices());
