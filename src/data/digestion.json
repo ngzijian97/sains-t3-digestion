@@ -1,0 +1,287 @@
+{
+  "meta": {
+    "subject": "科学",
+    "grade": "华小三年级",
+    "unit": "3.3 消化",
+    "theme": "全班投影共学",
+    "textbookPages": "第 40–46 页",
+    "workbookPages": "第 26–31 页",
+    "curriculumStandards": ["3.3.1", "3.3.2", "3.3.3", "3.3.4"],
+    "summaryDefinition": "消化是将食物分解得更加小，然后再吸收其营养素。食物的消化经由口腔、食道、胃、小肠、大肠和肛门来完成。",
+    "tpGuides": [
+      {
+        "level": "TP 3",
+        "description": "按顺序说出食物消化的器官与过程（口腔 → 食道 → 胃 → 小肠 → 大肠 → 肛门）。"
+      },
+      {
+        "level": "TP 4",
+        "description": "说出食物被消化后的去向：小肠吸收营养素，大肠吸收水分，残渣形成粪便通过肛门排出。"
+      },
+      {
+        "level": "TP 5",
+        "description": "总结什么是消化：将食物分解得更加小，然后再吸收其营养素。"
+      },
+      {
+        "level": "TP 6",
+        "description": "举例说明会干扰食物消化的不良行为及其后果，并养成良好的进食习惯。"
+      }
+    ]
+  },
+  "navigation": [
+    {
+      "id": "pre-test",
+      "stepNumber": 1,
+      "label": "前测对比",
+      "subtitle": "活动 9：P 图 vs Q 图",
+      "textbookPage": "第 40 页",
+      "workbookPage": "第 26 页"
+    },
+    {
+      "id": "squeeze-sim",
+      "stepNumber": 2,
+      "label": "模拟揉挤",
+      "subtitle": "活动 10：袋子实验",
+      "textbookPage": "第 41 页",
+      "workbookPage": "第 26 页"
+    },
+    {
+      "id": "digestion-journey",
+      "stepNumber": 3,
+      "label": "消化旅程",
+      "subtitle": "第 42–44 页：6 大器官导览",
+      "textbookPage": "第 42–44 页",
+      "workbookPage": "第 27–29 页"
+    },
+    {
+      "id": "behavior-challenge",
+      "stepNumber": 4,
+      "label": "行为挑战",
+      "subtitle": "活动 11：干扰行为与后果",
+      "textbookPage": "第 45–46 页",
+      "workbookPage": "第 30–31 页"
+    }
+  ],
+  "organs": [
+    {
+      "id": "mouth",
+      "order": 1,
+      "name": "口腔",
+      "englishName": "Mouth",
+      "color": "#D97706",
+      "lightBg": "#FEF3C7",
+      "borderColor": "#F59E0B",
+      "textbookPage": "第 42 页",
+      "workbookPage": "第 27–28 页",
+      "shortAction": "牙齿弄碎 · 舌头搅拌 · 唾液成糊",
+      "description": "当食物进入口腔，牙齿把食物弄碎。舌头会搅拌食物，使食物与唾液混合，变成糊状，让我们容易吞咽。",
+      "keywords": ["牙齿弄碎", "舌头搅拌", "唾液混合", "变成糊状"],
+      "tpLevel": "TP 3",
+      "tpHint": "消化过程从口腔开始！问一问学生：牙齿、舌头和唾液分别帮了什么忙？"
+    },
+    {
+      "id": "esophagus",
+      "order": 2,
+      "name": "食道",
+      "englishName": "Esophagus",
+      "color": "#EA580C",
+      "lightBg": "#FFEDD5",
+      "borderColor": "#FB923C",
+      "textbookPage": "第 43 页",
+      "workbookPage": "第 27–28 页",
+      "shortAction": "吞咽推进食物到胃",
+      "description": "当我们吞咽时，食物会被推至食道。食道像一条柔软的管道，把食物一步步推进胃里。",
+      "keywords": ["吞咽", "推动食物", "连接口腔与胃"],
+      "tpLevel": "TP 3",
+      "tpHint": "可回顾活动 10 的长条形袋子或吸管，食物并不是直接掉下去，而是被推过去的。"
+    },
+    {
+      "id": "stomach",
+      "order": 3,
+      "name": "胃",
+      "englishName": "Stomach",
+      "color": "#DC2626",
+      "lightBg": "#FEE2E2",
+      "borderColor": "#F87171",
+      "textbookPage": "第 43 页",
+      "workbookPage": "第 27–28 页",
+      "shortAction": "胃液分解成黏稠糊状",
+      "description": "食道将食物推进胃里。胃不停蠕动揉挤，胃液把食物分解成黏稠的糊状。",
+      "keywords": ["胃液分解", "反复揉挤", "黏稠糊状"],
+      "tpLevel": "TP 3",
+      "tpHint": "胃就像活动 10 里反复揉挤的塑料袋，把大块食物进一步磨细成黏稠糊状。"
+    },
+    {
+      "id": "small_intestine",
+      "order": 4,
+      "name": "小肠",
+      "englishName": "Small Intestine",
+      "color": "#0D9488",
+      "lightBg": "#CCFBF1",
+      "borderColor": "#2DD4BF",
+      "textbookPage": "第 42 & 44 页",
+      "workbookPage": "第 27–29 页",
+      "shortAction": "进一步分解 · 吸收营养素 · 约 6 米最长",
+      "description": "糊状的食物来到小肠。小肠是整个消化道中最长的一段（约 6 米），它把食物分解得更加小，食物中的营养素被吸收。",
+      "keywords": ["分解得更加小", "吸收营养素", "全长约 6 米"],
+      "tpLevel": "TP 4 / TP 5",
+      "tpHint": "TP 4 重点：食物被消化后，小肠会吸收食物中身体所需的营养素！",
+      "lengthComparison": {
+        "lengthMeters": 6,
+        "ropeTitle": "动动脑袋瓜：把绳子剪成大约 6 米",
+        "ropeDescription": "6 米长的小肠盘曲在我们的肚子里，是整个消化道中最长的一段！",
+        "question": "想一想，为什么小肠需要这么长？",
+        "answer": "小肠越长，食物在里面停留和接触的面积就越大，才能把食物分解得更加小，并充分吸收营养素！",
+        "comparisons": [
+          {
+            "label": "三年级同学身高",
+            "detail": "约 1.3 米 / 位",
+            "countLabel": "约 4.5 个同学排成一排"
+          },
+          {
+            "label": "教室标准黑板",
+            "detail": "约 3 米 / 块",
+            "countLabel": "约 2 块黑板接在一起"
+          },
+          {
+            "label": "家用小轿车",
+            "detail": "约 4.5 米 / 辆",
+            "countLabel": "比一辆小轿车还要长"
+          }
+        ]
+      }
+    },
+    {
+      "id": "large_intestine",
+      "order": 5,
+      "name": "大肠",
+      "englishName": "Large Intestine",
+      "color": "#7C3AED",
+      "lightBg": "#EDE9FE",
+      "borderColor": "#A78BFA",
+      "textbookPage": "第 42 页",
+      "workbookPage": "第 27–29 页",
+      "shortAction": "吸收水分 · 残渣成粪便",
+      "description": "没有被小肠吸收的食物残渣来到大肠。大肠把食物中的水分吸收，剩下的残渣形成粪便。",
+      "keywords": ["吸收水分", "食物残渣", "形成粪便"],
+      "tpLevel": "TP 4",
+      "tpHint": "TP 4 重点：大肠负责吸收水分，不被身体所需的残渣才会变成粪便。"
+    },
+    {
+      "id": "anus",
+      "order": 6,
+      "name": "肛门",
+      "englishName": "Anus",
+      "color": "#475569",
+      "lightBg": "#E2E8F0",
+      "borderColor": "#94A3B8",
+      "textbookPage": "第 42 页",
+      "workbookPage": "第 27–29 页",
+      "shortAction": "将粪便排出体外",
+      "description": "大肠里形成的粪便，最终通过肛门排出体外，完成食物的消化旅程。",
+      "keywords": ["排出粪便", "旅程终点"],
+      "tpLevel": "TP 3 / TP 4",
+      "tpHint": "完整口诀：口腔 → 食道 → 胃 → 小肠 → 大肠 → 肛门。"
+    }
+  ],
+  "activities": {
+    "activity9": {
+      "id": "activity9",
+      "title": "活动 9：食物在身体内的旅行",
+      "subtitle": "前测对比（P 图 vs Q 图）",
+      "textbookPage": "第 40 页",
+      "workbookPage": "第 26 页",
+      "tpLevel": "TP 1–3",
+      "tpPrompt": "通过对比 P 图（学前认知）和 Q 图（学后绘制），确认学生是否纠正了对消化器官与顺序的误解。",
+      "steps": [
+        "在 P 图里画出你原本认为的食物消化过程。",
+        "观看老师播放的消化视频并认识相关器官。",
+        "在 Q 图里再画出一个正确的食物消化过程。",
+        "比较 P 图和 Q 图的不同，全班讨论。"
+      ],
+      "compareCards": [
+        {
+          "code": "P",
+          "title": "P 图：学前想法",
+          "description": "学习课文前，先画下你猜想食物进入肚子后去了哪里。",
+          "teacherNote": "常见误解：以为食物直接掉进胃里，或忽略小肠与大肠的区别。"
+        },
+        {
+          "code": "Q",
+          "title": "Q 图：学后修正",
+          "description": "认识 6 大消化器官后，按正确顺序重新画出消化路线。",
+          "teacherNote": "检查要点：必须按顺序包含口腔、食道、胃、小肠、大肠和肛门。"
+        }
+      ]
+    },
+    "activity10": {
+      "id": "activity10",
+      "title": "活动 10：模拟人体的消化器官",
+      "subtitle": "袋子与食物模拟实验",
+      "textbookPage": "第 41 页",
+      "workbookPage": "第 26 页",
+      "tpLevel": "TP 3–4",
+      "tpPrompt": "引导学生把“长条形袋子推进米饭”对应到食道，把“袋子反复揉挤面包、蔬菜和水”对应到胃。",
+      "materials": ["长条形袋子（或吸管）", "米饭", "袋子", "面包", "煮熟的蔬菜", "水"],
+      "stations": [
+        {
+          "id": "esophagus-sim",
+          "title": "实验一：长条形袋子推进米饭",
+          "materialsUsed": ["长条形袋子", "米饭"],
+          "action": "用手从后往前轻轻挤压，让装入长条形袋子里的米饭往前移动。",
+          "result": "米饭沿着管道向前推进。",
+          "analogOrgan": "食道",
+          "analogReason": "食道通过肌肉挤压推进食物进入胃里。"
+        },
+        {
+          "id": "stomach-sim",
+          "title": "实验二：袋子反复揉挤食物",
+          "materialsUsed": ["袋子", "面包", "米饭", "煮熟的蔬菜", "水"],
+          "action": "把面包、米饭、煮熟的蔬菜和水放进袋子里，用手反复揉挤。",
+          "result": "袋子里的食物混合并碎裂，变成黏稠的糊状。",
+          "analogOrgan": "胃",
+          "analogReason": "胃就像这个袋子一样不断揉挤，并与胃液一起把食物分解成黏稠糊状。"
+        }
+      ]
+    },
+    "activity11": {
+      "id": "activity11",
+      "title": "活动 11：干扰食物消化的行为和后果",
+      "subtitle": "演一演 · 行为配对挑战",
+      "textbookPage": "第 45–46 页",
+      "workbookPage": "第 30–31 页",
+      "tpLevel": "TP 6",
+      "tpPrompt": "TP 6 评估目标：学生能辨识干扰消化的不良进食行为，说明后果并养成良好习惯。",
+      "safetyReminder": "吃东西时，避免说话、跑动和跳跃，也不要吃得太快，以免影响消化。",
+      "pairs": [
+        {
+          "id": "talk-while-eating",
+          "behavior": "边吃边说话",
+          "consequence": "哽着",
+          "explanation": "说话时气管容易打开，食物可能误入或卡在喉咙导致哽着。",
+          "iconKey": "talk"
+        },
+        {
+          "id": "eat-too-fast",
+          "behavior": "吃得太快",
+          "consequence": "噎着",
+          "explanation": "食物还没被牙齿充分咬碎就吞咽，容易卡在食道造成噎着。",
+          "iconKey": "fast"
+        },
+        {
+          "id": "run-while-eating",
+          "behavior": "边吃边跑",
+          "consequence": "肚子痛",
+          "explanation": "跑动会让血液流向肌肉而非胃部，剧烈晃动也容易引起肚子痛。",
+          "iconKey": "run"
+        },
+        {
+          "id": "jump-while-eating",
+          "behavior": "边吃边跳",
+          "consequence": "呕吐",
+          "explanation": "刚吃进胃里的食物随跳跃上下剧烈震荡，容易引起反胃和呕吐。",
+          "iconKey": "jump"
+        }
+      ]
+    }
+  }
+}
