@@ -45,18 +45,40 @@
 @keyframes bagSquish {
   0%,
   100% {
-    transform: scale(1, 1);
+    transform: scale(1, 1) rotate(0deg);
   }
-  40% {
-    transform: scale(1.06, 0.92);
+  25% {
+    transform: scale(1.12, 0.84) translateY(5px) rotate(-3deg);
   }
-  70% {
-    transform: scale(0.96, 1.04);
+  55% {
+    transform: scale(0.91, 1.09) translateY(-4px) rotate(3deg);
+  }
+  80% {
+    transform: scale(1.06, 0.92) rotate(-1.5deg);
   }
 }
 
 .animate-bag-squish {
-  animation: bagSquish 0.32s ease-out;
+  animation: bagSquish 0.3s ease-out;
+}
+
+@keyframes stoolMove {
+  0% {
+    transform: translateY(-18px);
+    opacity: 0.3;
+  }
+  55% {
+    transform: translateY(4px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(22px);
+    opacity: 0;
+  }
+}
+
+.animate-stool-move {
+  animation: stoolMove 1.4s ease-in-out infinite;
 }
 
 @keyframes talkBubble {

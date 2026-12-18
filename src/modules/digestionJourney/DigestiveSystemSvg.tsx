@@ -260,7 +260,7 @@ export const DigestiveSystemSvg: React.FC = () => {
           />
         </g>
 
-        {/* 4. 小肠（盘曲蛇形管道，凸显 6 米盘绕感） */}
+        {/* 4. 小肠（多弯绕盘曲蛇形管道，凸显 6 米盘绕感） */}
         <g
           onClick={() => selectOrgan(3)}
           style={{ opacity: getOrganOpacity(3) }}
@@ -271,33 +271,33 @@ export const DigestiveSystemSvg: React.FC = () => {
         >
           {/* 盘曲外描边 */}
           <path
-            d="M 170 356 C 210 348, 248 350, 250 364 C 252 378, 168 370, 168 384 C 168 398, 250 390, 250 404 C 250 416, 186 416, 168 410"
+            d="M 164 352 C 208 344, 256 346, 256 356 C 256 366, 162 358, 162 369 C 162 380, 256 372, 256 383 C 256 394, 162 386, 162 397 C 162 408, 256 400, 256 410 C 256 420, 186 418, 164 414"
             fill="none"
             stroke={isSelected(3) ? '#1E293B' : '#0F766E'}
-            strokeWidth="22"
+            strokeWidth="17"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           {/* 盘曲主管道 */}
           <path
-            d="M 170 356 C 210 348, 248 350, 250 364 C 252 378, 168 370, 168 384 C 168 398, 250 390, 250 404 C 250 416, 186 416, 168 410"
+            d="M 164 352 C 208 344, 256 346, 256 356 C 256 366, 162 358, 162 369 C 162 380, 256 372, 256 383 C 256 394, 162 386, 162 397 C 162 408, 256 400, 256 410 C 256 420, 186 418, 164 414"
             fill="none"
             stroke="#14B8A6"
-            strokeWidth="16"
+            strokeWidth="12.5"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           {/* 立体高光 */}
           <path
-            d="M 172 354 C 210 347, 246 349, 248 362 C 250 375, 170 368, 170 382 C 170 395, 248 388, 248 402"
+            d="M 166 350 C 208 343, 254 345, 254 355 C 254 364, 164 357, 164 368 C 164 378, 254 371, 254 382 C 254 392, 164 385, 164 396 C 164 406, 254 399, 254 409"
             fill="none"
             stroke="#99F6E4"
-            strokeWidth="4"
+            strokeWidth="3.2"
             strokeLinecap="round"
           />
         </g>
 
-        {/* 6. 肛门 */}
+        {/* 6. 肛门（含清晰粪便排出移动动画） */}
         <g
           onClick={() => selectOrgan(5)}
           style={{ opacity: getOrganOpacity(5) }}
@@ -325,6 +325,34 @@ export const DigestiveSystemSvg: React.FC = () => {
             strokeLinejoin="round"
           />
         </g>
+
+        {/* 肛门选中时：清晰显示粪便沿直肠向下排出 */}
+        {isSelected(5) && (
+          <g className="pointer-events-none">
+            <g className="animate-stool-move">
+              <rect
+                x="202"
+                y="474"
+                width="16"
+                height="18"
+                rx="7"
+                fill="#78350F"
+                stroke="#FDE68A"
+                strokeWidth="2"
+              />
+              <circle cx="207" cy="480" r="2" fill="#92400E" />
+              <circle cx="212" cy="486" r="2" fill="#92400E" />
+            </g>
+            <text
+              x="234"
+              y="495"
+              className="font-black fill-amber-900"
+              style={{ fontSize: '14px' }}
+            >
+              ↓ 粪便排出
+            </text>
+          </g>
+        )}
 
         {/* 食物小圆球动态指示器 */}
         {activeBolus && (

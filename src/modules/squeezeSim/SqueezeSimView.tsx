@@ -162,8 +162,8 @@ export const SqueezeSimView: React.FC = () => {
   const liquidColor = `rgba(${liquidR}, ${liquidG}, ${liquidB}, ${0.55 + pasteRatio * 0.4})`;
 
   return (
-    <div className="h-full w-full max-w-[1600px] mx-auto px-6 py-4 pb-20 grid grid-cols-12 gap-5 min-h-0">
-      {/* 左侧：放大实验装置 */}
+    <div className="h-full w-full max-w-[1600px] mx-auto px-6 py-4 pb-20 grid grid-cols-10 gap-5 min-h-0">
+      {/* 左侧：放大实验装置 (70%) */}
       <div className="col-span-7 h-full bg-white rounded-3xl border-2 border-cream-300 p-5 flex flex-col justify-between shadow-sm min-h-0">
         <div className="flex items-center justify-between gap-3 shrink-0">
           <div>
@@ -228,11 +228,13 @@ export const SqueezeSimView: React.FC = () => {
             />
 
             {/* 2. 透明揉挤袋子（面包、米饭、蔬菜、水） */}
-            <div className="relative flex items-center justify-center gap-3">
-              {/* 左侧手掌揉挤示意 */}
+            <div className="relative flex items-center justify-center gap-4">
+              {/* 左侧手掌揉挤示意（放大） */}
               <div
-                className={`text-3xl select-none transition-transform duration-200 ${
-                  isSquishing ? 'translate-x-3 scale-110' : 'translate-x-0 opacity-75'
+                className={`text-6xl select-none transition-transform duration-200 ${
+                  isSquishing
+                    ? 'translate-x-7 scale-125'
+                    : 'translate-x-0 opacity-85'
                 }`}
                 aria-hidden="true"
               >
@@ -240,13 +242,13 @@ export const SqueezeSimView: React.FC = () => {
               </div>
 
               <div
-                className={`relative w-80 h-52 rounded-[2.2rem] border-4 border-sky-400/90 bg-white/85 shadow-md flex flex-col justify-end overflow-hidden transition-transform ${
+                className={`relative w-[27rem] h-64 rounded-[2.4rem] border-4 border-sky-400/90 bg-white/85 shadow-lg flex flex-col justify-end overflow-hidden transition-transform ${
                   isSquishing ? 'animate-bag-squish' : ''
                 }`}
               >
-                {/* 袋口扎紧示意 */}
-                <div className="absolute top-0 inset-x-0 h-5 bg-sky-100/90 border-b-2 border-sky-300 flex items-center justify-center">
-                  <span className="text-[11px] font-extrabold text-sky-800">
+                {/* 袋口扎紧示意（字体放大） */}
+                <div className="absolute top-0 inset-x-0 h-10 bg-sky-100/95 border-b-2 border-sky-300 flex items-center justify-center px-3">
+                  <span className="text-base font-black text-sky-900 tracking-wide">
                     袋内材料：面包 · 米饭 · 煮熟的蔬菜 · 水
                   </span>
                 </div>
@@ -254,24 +256,24 @@ export const SqueezeSimView: React.FC = () => {
                 {/* 液体/糊状底色层 */}
                 <div
                   style={{ backgroundColor: liquidColor }}
-                  className="w-full h-36 transition-colors duration-300 relative"
+                  className="w-full h-48 transition-colors duration-300 relative"
                 >
                   {/* 水泡点缀 */}
-                  <span className="absolute left-6 top-4 w-3 h-3 rounded-full bg-white/60" />
-                  <span className="absolute right-8 top-6 w-2 h-2 rounded-full bg-white/60" />
-                  <span className="absolute left-1/2 bottom-4 w-2.5 h-2.5 rounded-full bg-white/50" />
+                  <span className="absolute left-8 top-5 w-4 h-4 rounded-full bg-white/65" />
+                  <span className="absolute right-10 top-8 w-3 h-3 rounded-full bg-white/65" />
+                  <span className="absolute left-1/2 bottom-5 w-3.5 h-3.5 rounded-full bg-white/55" />
 
                   {/* 食物颗粒：随揉挤次数变小并聚散 */}
                   {INITIAL_PARTICLES.map((p, idx) => {
-                    const shrink = Math.max(0.28, 1 - pasteRatio * 0.72);
+                    const shrink = Math.max(0.32, 1 - pasteRatio * 0.68);
                     const jitterX =
                       squeezeCount === 0
                         ? 0
-                        : Math.sin(squeezeCount * 1.7 + idx) * 14;
+                        : Math.sin(squeezeCount * 1.7 + idx) * 18;
                     const jitterY =
                       squeezeCount === 0
                         ? 0
-                        : Math.cos(squeezeCount * 1.3 + idx) * 10;
+                        : Math.cos(squeezeCount * 1.3 + idx) * 14;
 
                     const shapeClass =
                       p.type === 'bread'
@@ -280,20 +282,22 @@ export const SqueezeSimView: React.FC = () => {
                           ? 'rounded-tl-xl rounded-br-xl border border-green-900/30'
                           : 'rounded-full border border-amber-300/60';
 
+                    const basePx = p.size * 1.4;
+
                     return (
                       <div
                         key={p.id}
                         style={{
                           left: `calc(${p.baseX}% + ${jitterX}px)`,
                           top: `calc(${p.baseY}% + ${jitterY}px)`,
-                          width: `${p.size * shrink}px`,
+                          width: `${basePx * shrink}px`,
                           height: `${
-                            (p.type === 'rice' ? p.size * 0.65 : p.size) * shrink
+                            (p.type === 'rice' ? basePx * 0.65 : basePx) * shrink
                           }px`,
                           backgroundColor: p.color,
                           opacity: Math.max(0.35, 1 - pasteRatio * 0.55),
                           transform: `translate(-50%, -50%) rotate(${
-                            squeezeCount * 22 + idx * 35
+                            squeezeCount * 24 + idx * 35
                           }deg)`,
                         }}
                         className={`absolute shadow-sm transition-all duration-300 ${shapeClass}`}
@@ -303,10 +307,12 @@ export const SqueezeSimView: React.FC = () => {
                 </div>
               </div>
 
-              {/* 右侧手掌揉挤示意 */}
+              {/* 右侧手掌揉挤示意（放大） */}
               <div
-                className={`text-3xl select-none transition-transform duration-200 ${
-                  isSquishing ? '-translate-x-3 scale-110' : 'translate-x-0 opacity-75'
+                className={`text-6xl select-none transition-transform duration-200 ${
+                  isSquishing
+                    ? '-translate-x-7 scale-125'
+                    : 'translate-x-0 opacity-85'
                 }`}
                 aria-hidden="true"
               >
@@ -369,8 +375,8 @@ export const SqueezeSimView: React.FC = () => {
         </div>
       </div>
 
-      {/* 右侧：课堂提问卡与可折叠教师参考答案 */}
-      <div className="col-span-5 h-full flex flex-col gap-4 min-h-0">
+      {/* 右侧：课堂提问卡与可折叠教师参考答案 (30%) */}
+      <div className="col-span-3 h-full flex flex-col gap-3 min-h-0">
         <div className="bg-white rounded-3xl border-2 border-cream-300 p-5 flex-1 flex flex-col justify-between shadow-sm min-h-0">
           <div className="space-y-3 min-h-0 overflow-hidden">
             <div className="flex items-center justify-between">

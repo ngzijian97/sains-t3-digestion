@@ -14,7 +14,10 @@ import {
 } from 'lucide-react';
 import { useClassroom } from '../../context/ClassroomContext';
 import { soundEngine } from '../../utils/sound';
-import { BehaviorIllustration } from './BehaviorIllustration';
+import {
+  BehaviorIllustration,
+  ConsequenceIllustration,
+} from './BehaviorIllustration';
 
 // 右侧后果卡打乱展示顺序，避免与左侧一对一齐平
 const CONSEQUENCE_ORDER = ['呕吐', '哽着', '噎着', '肚子痛'];
@@ -377,6 +380,7 @@ export const BehaviorChallengeView: React.FC = () => {
                   }`}
                 >
                   <div className="flex items-center gap-3">
+                    <ConsequenceIllustration consequence={consequence} />
                     <span
                       className={`px-4 py-1.5 rounded-xl text-xl font-black ${
                         matchedPair
